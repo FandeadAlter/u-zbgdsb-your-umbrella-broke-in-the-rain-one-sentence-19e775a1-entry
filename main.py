@@ -46,6 +46,10 @@ def main() -> int:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as tmp:
             tmp.write(ENTRY)
+        # mkstemp creates the file mode 0600 and os.replace preserves it,
+        # which would leave entry.txt unreadable to the grader; make it
+        # world-readable before the atomic rename.
+        os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, target)
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
